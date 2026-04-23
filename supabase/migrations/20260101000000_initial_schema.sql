@@ -5,7 +5,7 @@
 -- =============================================================================
 -- EXTENSIONS
 -- =============================================================================
-create extension if not exists "uuid-ossp";
+--create extension if not exists "uuid-ossp";
 create extension if not exists "pgcrypto";
 create extension if not exists "vector";
 
@@ -13,7 +13,7 @@ create extension if not exists "vector";
 -- ORGANIZATIONS (TENANTS)
 -- =============================================================================
 create table organizations (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique,
   plan text not null default 'starter' check (plan in ('starter', 'growth', 'enterprise')),
@@ -39,7 +39,7 @@ create table profiles (
 );
 
 create table memberships (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations (id) on delete cascade,
   user_id uuid not null references auth.users (id) on delete cascade,
   role text not null default 'member' check (role in ('owner', 'admin', 'member', 'viewer')),
@@ -54,7 +54,7 @@ create index memberships_org_idx on memberships (organization_id);
 -- MODELS (the core entity — each row is an ML model under governance)
 -- =============================================================================
 create table models (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations (id) on delete cascade,
   name text not null,
   description text,
@@ -91,7 +91,7 @@ create index models_tier_idx on models (tier);
 -- DATASETS (uploaded training / scoring / predictions data)
 -- =============================================================================
 create table datasets (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations (id) on delete cascade,
   model_id uuid not null references models (id) on delete cascade,
   name text not null,
@@ -116,7 +116,7 @@ create index datasets_org_idx on datasets (organization_id);
 -- ANALYSES (the outputs of drift / fairness / explainability jobs)
 -- =============================================================================
 create table analyses (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations (id) on delete cascade,
   model_id uuid not null references models (id) on delete cascade,
   analysis_type text not null check (
@@ -147,7 +147,7 @@ create index analyses_status_idx on analyses (status);
 -- REPORTS (generated SR 11-7 / fair lending / quarterly reports)
 -- =============================================================================
 create table reports (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations (id) on delete cascade,
   model_id uuid references models (id) on delete cascade,
   report_type text not null check (
@@ -171,7 +171,7 @@ create index reports_type_idx on reports (report_type);
 -- AUDIT LOG (SR 11-7 requires full traceability)
 -- =============================================================================
 create table audit_logs (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations (id) on delete cascade,
   user_id uuid references auth.users (id),
   user_email text, -- denormalized so log survives user deletion
@@ -192,7 +192,7 @@ create index audit_logs_entity_idx on audit_logs (entity_type, entity_id);
 -- AI AGENT CHAT (for the "regulator-ready" Q&A assistant)
 -- =============================================================================
 create table chat_sessions (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references organizations (id) on delete cascade,
   user_id uuid references auth.users (id),
   title text not null default 'New conversation',
@@ -202,7 +202,7 @@ create table chat_sessions (
 );
 
 create table chat_messages (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   session_id uuid not null references chat_sessions (id) on delete cascade,
   organization_id uuid not null references organizations (id) on delete cascade,
   role text not null check (role in ('user', 'assistant', 'system')),
@@ -217,7 +217,7 @@ create index chat_messages_session_idx on chat_messages (session_id, created_at)
 -- KNOWLEDGE BASE (for RAG over regulatory text)
 -- =============================================================================
 create table kb_documents (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   regime text not null, -- 'SR_11_7', 'ECOA', 'Colorado_AI_Act', etc.
   title text not null,
   source_url text,
