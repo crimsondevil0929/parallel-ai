@@ -1,0 +1,58 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #F7F6F2;
+  --bg-raised: #FFFFFF;
+  --fg: #1A1814;
+  --fg-muted: #5F5A46;
+  --border: #D8D4C6;
+  --accent: #B91C1C;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "Inter", system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Instrument Serif", Georgia, serif;
+  letter-spacing: -0.015em;
+}
+
+.data-num {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A subtle grain texture on the base background — gives the UI a paper-like feel */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.015) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D8D4C6; border-radius: 10px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #B5AE98; }
+
+/* Verdict color classes used across dashboards */
+.verdict-pass  { color: #047857; background: #ECFDF5; border-color: #A7F3D0; }
+.verdict-warn  { color: #92400E; background: #FFFBEB; border-color: #FDE68A; }
+.verdict-fail  { color: #991B1B; background: #FEF2F2; border-color: #FECACA; }
+.verdict-na    { color: #5F5A46; background: #F7F6F2; border-color: #D8D4C6; }
+
+/* Clean hairline borders */
+.hairline { border-width: 1px; border-color: var(--border); }
